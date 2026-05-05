@@ -1,0 +1,3767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThinkCraft: A Design Thinking Game</title>
+    <meta name="description" content="An educational puzzle-based game teaching Design Thinking through engaging missions">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: 240 15% 9%;
+            --foreground: 60 10% 95%;
+            --card: 240 15% 12%;
+            --card-foreground: 60 10% 95%;
+            --primary: 280 100% 70%;
+            --primary-foreground: 240 15% 9%;
+            --secondary: 240 15% 18%;
+            --muted: 240 10% 25%;
+            --muted-foreground: 240 10% 60%;
+            --border: 240 10% 20%;
+            --empathize: 340 85% 65%;
+            --define: 25 95% 60%;
+            --ideate: 160 85% 45%;
+            --prototype: 200 95% 55%;
+            --test: 280 85% 65%;
+            --success: 145 80% 45%;
+            --warning: 45 100% 55%;
+            --destructive: 0 85% 60%;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: hsl(var(--background));
+            color: hsl(var(--foreground));
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.6; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px currentColor; }
+            50% { box-shadow: 0 0 40px currentColor, 0 0 60px currentColor; }
+        }
+
+        @keyframes slide-up {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        /* Particle Background */
+        .particles {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: hsl(var(--card));
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 1px solid hsl(var(--border));
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--ideate)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Player Stats */
+        .player-stats {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            font-size: 2.5rem;
+        }
+
+        .player-details p {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .player-details .name {
+            font-weight: 600;
+            color: hsl(var(--foreground));
+        }
+
+        /* XP Bar */
+        .xp-container {
+            width: 200px;
+        }
+
+        .xp-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 4px;
+        }
+
+        .xp-bar {
+            height: 8px;
+            background: hsl(var(--secondary));
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--ideate)));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Hints */
+        .hints {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: hsl(var(--warning));
+            font-weight: 600;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            background: hsl(var(--card));
+            color: hsl(var(--muted-foreground));
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            border: 1px solid hsl(var(--border));
+        }
+
+        .nav-tab:hover {
+            background: hsl(var(--secondary));
+            color: hsl(var(--foreground));
+        }
+
+        .nav-tab.active {
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            border-color: hsl(var(--primary));
+        }
+
+        /* World Cards */
+        .worlds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .world-card {
+            background: hsl(var(--card));
+            border-radius: 20px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .world-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            transition: opacity 0.3s ease;
+        }
+
+        .world-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .world-card:hover::before {
+            opacity: 0.2;
+        }
+
+        .world-card.empathize { border-color: hsl(var(--empathize)); }
+        .world-card.empathize::before { background: hsl(var(--empathize)); }
+        .world-card.define { border-color: hsl(var(--define)); }
+        .world-card.define::before { background: hsl(var(--define)); }
+        .world-card.ideate { border-color: hsl(var(--ideate)); }
+        .world-card.ideate::before { background: hsl(var(--ideate)); }
+        .world-card.prototype { border-color: hsl(var(--prototype)); }
+        .world-card.prototype::before { background: hsl(var(--prototype)); }
+        .world-card.test { border-color: hsl(var(--test)); }
+        .world-card.test::before { background: hsl(var(--test)); }
+
+        .world-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .world-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .world-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .world-icon.empathize { background: linear-gradient(135deg, hsl(var(--empathize)), hsl(340 85% 50%)); }
+        .world-icon.define { background: linear-gradient(135deg, hsl(var(--define)), hsl(25 95% 45%)); }
+        .world-icon.ideate { background: linear-gradient(135deg, hsl(var(--ideate)), hsl(160 85% 35%)); }
+        .world-icon.prototype { background: linear-gradient(135deg, hsl(var(--prototype)), hsl(200 95% 40%)); }
+        .world-icon.test { background: linear-gradient(135deg, hsl(var(--test)), hsl(280 85% 50%)); }
+
+        .world-title {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .world-subtitle {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .world-description {
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .world-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: hsl(var(--secondary));
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.empathize { background: hsl(var(--empathize)); }
+        .progress-fill.define { background: hsl(var(--define)); }
+        .progress-fill.ideate { background: hsl(var(--ideate)); }
+        .progress-fill.prototype { background: hsl(var(--prototype)); }
+        .progress-fill.test { background: hsl(var(--test)); }
+
+        .progress-text {
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        /* Games Grid */
+        .games-section {
+            background: hsl(var(--card));
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid hsl(var(--border));
+        }
+
+        .games-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .games-header h2 {
+            font-size: 1.25rem;
+        }
+
+        .back-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: hsl(var(--secondary));
+            color: hsl(var(--foreground));
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: hsl(var(--muted));
+        }
+
+        .games-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .game-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateX(5px);
+            background: hsl(var(--muted));
+        }
+
+        .game-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .game-info {
+            flex: 1;
+        }
+
+        .game-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .game-desc {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .game-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: hsl(var(--primary) / 0.2);
+            color: hsl(var(--primary));
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+        }
+
+        .completed-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: hsl(var(--success));
+            font-weight: 600;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            background: hsl(var(--card));
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid hsl(var(--border));
+            animation: slide-up 0.3s ease;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .game-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .game-meta {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.25rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .score {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: hsl(var(--warning));
+            font-weight: 600;
+        }
+
+        .hint-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: hsl(var(--warning) / 0.2);
+            color: hsl(var(--warning));
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .hint-btn:hover {
+            background: hsl(var(--warning) / 0.3);
+        }
+
+        .hint-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Question Area */
+        .question-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .hint-text {
+            margin-top: 16px;
+            padding: 16px;
+            background: hsl(var(--warning) / 0.1);
+            border-radius: 12px;
+            color: hsl(var(--warning));
+            font-style: italic;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+            background: hsl(var(--secondary));
+            color: hsl(var(--foreground));
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: hsl(var(--primary));
+            background: hsl(var(--primary) / 0.1);
+        }
+
+        .option-btn.selected {
+            border-color: hsl(var(--primary));
+            background: hsl(var(--primary) / 0.2);
+        }
+
+        .option-btn.correct {
+            border-color: hsl(var(--success));
+            background: hsl(var(--success) / 0.2);
+            animation: bounce 0.5s ease;
+        }
+
+        .option-btn.wrong {
+            border-color: hsl(var(--destructive));
+            background: hsl(var(--destructive) / 0.2);
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* Feedback */
+        .feedback {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            animation: slide-up 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: hsl(var(--success) / 0.1);
+            border: 1px solid hsl(var(--success));
+        }
+
+        .feedback.wrong {
+            background: hsl(var(--destructive) / 0.1);
+            border: 1px solid hsl(var(--destructive));
+        }
+
+        .feedback h4 {
+            margin-bottom: 8px;
+        }
+
+        .feedback.correct h4 { color: hsl(var(--success)); }
+        .feedback.wrong h4 { color: hsl(var(--destructive)); }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .primary-btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            border: none;
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px hsl(var(--primary) / 0.5);
+        }
+
+        .secondary-btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+            background: transparent;
+            color: hsl(var(--foreground));
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            background: hsl(var(--secondary));
+        }
+
+        /* Game Complete */
+        .game-complete {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .complete-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        .complete-title {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, hsl(var(--success)), hsl(var(--ideate)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .complete-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+
+        .stat-value.score { color: hsl(var(--warning)); }
+        .stat-value.xp { color: hsl(var(--success)); }
+        .stat-value.time { color: hsl(var(--primary)); }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .badges-earned {
+            margin: 30px 0;
+        }
+
+        .badges-earned h4 {
+            margin-bottom: 16px;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .badge-list {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 12px 20px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .badge.empathize { background: hsl(var(--empathize) / 0.2); color: hsl(var(--empathize)); }
+        .badge.define { background: hsl(var(--define) / 0.2); color: hsl(var(--define)); }
+        .badge.ideate { background: hsl(var(--ideate) / 0.2); color: hsl(var(--ideate)); }
+        .badge.prototype { background: hsl(var(--prototype) / 0.2); color: hsl(var(--prototype)); }
+        .badge.test { background: hsl(var(--test) / 0.2); color: hsl(var(--test)); }
+
+        /* Memory Game */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+            background: hsl(var(--secondary));
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .memory-card:hover:not(.flipped):not(.matched) {
+            border-color: hsl(var(--primary));
+        }
+
+        .memory-card.flipped {
+            background: hsl(var(--primary) / 0.2);
+            border-color: hsl(var(--primary));
+        }
+
+        .memory-card.matched {
+            background: hsl(var(--success) / 0.2);
+            border-color: hsl(var(--success));
+        }
+
+        /* Drag Drop */
+        .drag-drop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .drag-items, .drop-zones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .drag-item {
+            padding: 16px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            cursor: grab;
+            border: 2px solid hsl(var(--border));
+            transition: all 0.3s ease;
+        }
+
+        .drag-item:hover {
+            border-color: hsl(var(--primary));
+        }
+
+        .drag-item.dragging {
+            opacity: 0.5;
+        }
+
+        .drop-zone {
+            padding: 20px;
+            border: 2px dashed hsl(var(--border));
+            border-radius: 12px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: hsl(var(--muted-foreground));
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            border-color: hsl(var(--primary));
+            background: hsl(var(--primary) / 0.1);
+        }
+
+        .drop-zone.filled {
+            border-style: solid;
+            border-color: hsl(var(--success));
+            background: hsl(var(--success) / 0.1);
+            color: hsl(var(--foreground));
+        }
+
+        /* Sequence Game */
+        .sequence-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .sequence-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+        }
+
+        .sequence-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .sequence-controls {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .seq-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: hsl(var(--muted));
+            color: hsl(var(--foreground));
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .seq-btn:hover {
+            background: hsl(var(--primary));
+        }
+
+        /* Interview Game */
+        .interview-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .persona-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: hsl(var(--secondary));
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .persona-avatar {
+            font-size: 4rem;
+        }
+
+        .persona-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .persona-role {
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 8px;
+        }
+
+        .persona-context {
+            font-size: 0.9rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .response-area {
+            padding: 20px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .response-area h4 {
+            margin-bottom: 8px;
+            color: hsl(var(--success));
+        }
+
+        /* Brainstorm Game */
+        .brainstorm-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .brainstorm-input input {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+            background: hsl(var(--secondary));
+            color: hsl(var(--foreground));
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+        }
+
+        .brainstorm-input input:focus {
+            outline: none;
+            border-color: hsl(var(--primary));
+        }
+
+        .ideas-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .idea-tag {
+            padding: 8px 16px;
+            background: hsl(var(--ideate) / 0.2);
+            color: hsl(var(--ideate));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .idea-tag button {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0;
+            font-size: 1rem;
+        }
+
+        /* Prototype Builder */
+        .builder-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .components-panel {
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .components-panel h4 {
+            margin-bottom: 12px;
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .component-item {
+            padding: 12px;
+            background: hsl(var(--muted));
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .component-item:hover {
+            background: hsl(var(--primary) / 0.2);
+        }
+
+        .canvas-area {
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 400px;
+            border: 2px dashed hsl(var(--border));
+        }
+
+        .canvas-placeholder {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .placed-components {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .placed-component {
+            padding: 16px;
+            background: hsl(var(--muted));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .placed-component button {
+            background: none;
+            border: none;
+            color: hsl(var(--destructive));
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Match Game */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .match-column h4 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+
+        .match-item {
+            padding: 16px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid hsl(var(--border));
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .match-item:hover:not(.matched):not(.selected) {
+            border-color: hsl(var(--primary));
+        }
+
+        .match-item.selected {
+            border-color: hsl(var(--primary));
+            background: hsl(var(--primary) / 0.2);
+        }
+
+        .match-item.matched {
+            border-color: hsl(var(--success));
+            background: hsl(var(--success) / 0.2);
+        }
+
+        /* Spot Error */
+        .spot-error-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .process-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .process-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: hsl(var(--secondary));
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid hsl(var(--border));
+            transition: all 0.3s ease;
+        }
+
+        .process-step:hover:not(.revealed) {
+            border-color: hsl(var(--primary));
+        }
+
+        .process-step.selected {
+            border-color: hsl(var(--warning));
+            background: hsl(var(--warning) / 0.1);
+        }
+
+        .process-step.error {
+            border-color: hsl(var(--destructive));
+            background: hsl(var(--destructive) / 0.1);
+        }
+
+        .process-step.correct {
+            border-color: hsl(var(--success));
+            background: hsl(var(--success) / 0.1);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: hsl(var(--muted));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        /* SCAMPER */
+        .scamper-card {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, hsl(var(--ideate) / 0.2), hsl(var(--prototype) / 0.2));
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .scamper-letter {
+            font-size: 4rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: hsl(var(--ideate));
+            margin-bottom: 12px;
+        }
+
+        .scamper-meaning {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .scamper-prompt {
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 20px;
+        }
+
+        .scamper-input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid hsl(var(--border));
+            background: hsl(var(--secondary));
+            color: hsl(var(--foreground));
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .scamper-input:focus {
+            outline: none;
+            border-color: hsl(var(--ideate));
+        }
+
+        /* Rapid Fire */
+        .rapid-fire-timer {
+            font-size: 3rem;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .rapid-fire-timer.warning {
+            color: hsl(var(--warning));
+            animation: pulse-glow 0.5s ease infinite;
+        }
+
+        .rapid-fire-timer.danger {
+            color: hsl(var(--destructive));
+            animation: shake 0.3s ease infinite;
+        }
+
+        /* Achievements */
+        .achievements-section {
+            margin-top: 30px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .achievement-card {
+            padding: 20px;
+            background: hsl(var(--card));
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid hsl(var(--border));
+            transition: all 0.3s ease;
+        }
+
+        .achievement-card.unlocked {
+            border-color: hsl(var(--warning));
+            background: hsl(var(--warning) / 0.1);
+        }
+
+        .achievement-card.locked {
+            opacity: 0.5;
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .achievement-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .achievement-desc {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        /* Story Section */
+        .story-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .story-chapter {
+            padding: 30px;
+            background: hsl(var(--card));
+            border-radius: 20px;
+            border: 1px solid hsl(var(--border));
+            margin-bottom: 20px;
+        }
+
+        .chapter-number {
+            font-size: 0.875rem;
+            color: hsl(var(--primary));
+            margin-bottom: 8px;
+        }
+
+        .chapter-title {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .chapter-content {
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .player-stats {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .xp-container {
+                width: 150px;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+            }
+
+            .drag-drop-container,
+            .builder-grid,
+            .match-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .complete-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .memory-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: hsl(var(--card));
+            border-radius: 12px;
+            border: 1px solid hsl(var(--border));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slide-up 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.success {
+            border-color: hsl(var(--success));
+        }
+
+        .toast.error {
+            border-color: hsl(var(--destructive));
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti 1s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🧩</span>
+                <h1>ThinkCraft</h1>
+            </div>
+            <div class="player-stats">
+                <div class="player-info">
+                    <span class="avatar" id="playerAvatar">🦊</span>
+                    <div class="player-details">
+                        <p class="name" id="playerName">Designer</p>
+                        <p>Level <span id="playerLevel">1</span></p>
+                    </div>
+                </div>
+                <div class="xp-container">
+                    <div class="xp-label">
+                        <span>XP</span>
+                        <span><span id="currentXP">0</span>/<span id="nextLevelXP">500</span></span>
+                    </div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="hints">
+                    <span>💡</span>
+                    <span id="hintsCount">5</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="worlds">🌍 Worlds</button>
+            <button class="nav-tab" data-tab="story">📖 Story</button>
+            <button class="nav-tab" data-tab="achievements">🏆 Achievements</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Content will be dynamically loaded here -->
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast">
+        <span id="toastIcon">✓</span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // ==================== GAME DATA ====================
+        const gameData = {
+            worlds: [
+                {
+                    id: 'empathize',
+                    name: 'Empathize Forest',
+                    icon: '🌲',
+                    color: 'empathize',
+                    description: 'Enter the forest to understand user needs through observation and interviews.',
+                    games: [
+                        { id: 'emp-quiz', name: 'User Needs Quiz', type: 'quiz', description: 'Test your understanding of empathy methods' },
+                        { id: 'emp-interview', name: 'Interview Simulation', type: 'interview', description: 'Practice conducting user interviews' },
+                        { id: 'emp-memory', name: 'Empathy Memory', type: 'memory', description: 'Match user needs with observations' },
+                        { id: 'emp-scenario', name: 'User Scenarios', type: 'scenario', description: 'Choose the best empathetic response' },
+                        { id: 'emp-spot', name: 'Spot the Need', type: 'spotError', description: 'Identify hidden user needs' }
+                    ]
+                },
+                {
+                    id: 'define',
+                    name: 'Define Desert',
+                    icon: '🏜️',
+                    color: 'define',
+                    description: 'Navigate the desert to frame problems clearly and precisely.',
+                    games: [
+                        { id: 'def-quiz', name: 'Problem Framing Quiz', type: 'quiz', description: 'Master problem statement creation' },
+                        { id: 'def-sequence', name: 'Process Sequencing', type: 'sequence', description: 'Arrange steps in correct order' },
+                        { id: 'def-match', name: 'Problem-Solution Match', type: 'match', description: 'Connect problems to approaches' },
+                        { id: 'def-dragdrop', name: 'Mind Map Builder', type: 'dragdrop', description: 'Organize insights into themes' },
+                        { id: 'def-spot', name: 'Find the Real Problem', type: 'spotError', description: 'Identify the root cause' }
+                    ]
+                },
+                {
+                    id: 'ideate',
+                    name: 'Ideate Island',
+                    icon: '🏝️',
+                    color: 'ideate',
+                    description: 'Explore the island to generate creative and innovative ideas.',
+                    games: [
+                        { id: 'ide-brainstorm', name: 'Brainstorm Blast', type: 'brainstorm', description: 'Generate as many ideas as possible' },
+                        { id: 'ide-scamper', name: 'SCAMPER Challenge', type: 'scamper', description: 'Use SCAMPER technique for ideas' },
+                        { id: 'ide-rapid', name: 'Rapid Fire Ideas', type: 'rapidFire', description: 'Quick thinking under pressure' },
+                        { id: 'ide-worst', name: 'Worst Idea Game', type: 'worstIdea', description: 'Generate bad ideas to find good ones' },
+                        { id: 'ide-quiz', name: 'Creativity Quiz', type: 'quiz', description: 'Test your ideation knowledge' }
+                    ]
+                },
+                {
+                    id: 'prototype',
+                    name: 'Prototype Palace',
+                    icon: '🏰',
+                    color: 'prototype',
+                    description: 'Build prototypes in the palace to bring ideas to life.',
+                    games: [
+                        { id: 'pro-builder', name: 'Prototype Builder', type: 'builder', description: 'Assemble prototype components' },
+                        { id: 'pro-sequence', name: 'Build Sequence', type: 'sequence', description: 'Order the prototyping steps' },
+                        { id: 'pro-quiz', name: 'Prototyping Quiz', type: 'quiz', description: 'Test prototype knowledge' },
+                        { id: 'pro-scenario', name: 'Design Decisions', type: 'scenario', description: 'Make prototype design choices' },
+                        { id: 'pro-match', name: 'Tool Matching', type: 'match', description: 'Match tools to prototype types' }
+                    ]
+                },
+                {
+                    id: 'test',
+                    name: 'Testing Tower',
+                    icon: '🗼',
+                    color: 'test',
+                    description: 'Climb the tower to validate and improve your solutions.',
+                    games: [
+                        { id: 'tes-analysis', name: 'Feedback Analysis', type: 'analysis', description: 'Analyze user feedback data' },
+                        { id: 'tes-spot', name: 'What Went Wrong?', type: 'spotError', description: 'Identify testing mistakes' },
+                        { id: 'tes-iteration', name: 'Iteration Challenge', type: 'iteration', description: 'Improve based on feedback' },
+                        { id: 'tes-quiz', name: 'Testing Methods Quiz', type: 'quiz', description: 'Master testing techniques' },
+                        { id: 'tes-final', name: 'Final Challenge', type: 'final', description: 'Complete design thinking cycle' }
+                    ]
+                }
+            ],
+            quizQuestions: {
+                'emp-quiz': [
+                    { question: 'What is the primary goal of the Empathize phase?', options: ['Creating solutions', 'Understanding user needs', 'Testing prototypes', 'Defining problems'], correct: 1, hint: 'Think about what comes before solving...', explanation: 'Empathize focuses on deeply understanding users through observation and engagement.' },
+                    { question: 'Which method is NOT typically used in the Empathize phase?', options: ['User interviews', 'Observation', 'A/B testing', 'Empathy mapping'], correct: 2, hint: 'One of these happens much later...', explanation: 'A/B testing is a testing phase activity, not an empathy method.' },
+                    { question: 'What is an empathy map used for?', options: ['Tracking project timeline', 'Visualizing user thoughts and feelings', 'Measuring KPIs', 'Planning sprints'], correct: 1, hint: 'It helps you see the world through users\' eyes...', explanation: 'Empathy maps help visualize what users think, feel, say, and do.' },
+                    { question: 'During user interviews, you should primarily:', options: ['Talk about your solution', 'Ask leading questions', 'Listen more than speak', 'Focus on demographics'], correct: 2, hint: 'Good interviewers are great at this skill...', explanation: 'Active listening helps uncover genuine user insights and needs.' },
+                    { question: 'What does "beginner\'s mind" mean in Design Thinking?', options: ['Being inexperienced', 'Approaching problems without assumptions', 'Starting from scratch', 'Learning new skills'], correct: 1, hint: 'It\'s about your mental approach...', explanation: 'Beginner\'s mind means setting aside preconceptions to see things fresh.' }
+                ],
+                'def-quiz': [
+                    { question: 'A good problem statement should be:', options: ['Very broad', 'Solution-focused', 'Human-centered', 'Technical'], correct: 2, hint: 'Remember who we\'re designing for...', explanation: 'Problem statements should focus on human needs, not technical specifications.' },
+                    { question: 'What is a Point of View (POV) statement?', options: ['User\'s opinion', 'Actionable problem statement', 'Project vision', 'Team perspective'], correct: 1, hint: 'It guides the ideation phase...', explanation: 'A POV statement reframes insights into an actionable problem definition.' },
+                    { question: 'The "How Might We" format is used to:', options: ['Ask users questions', 'Frame design challenges', 'Test prototypes', 'Define metrics'], correct: 1, hint: 'It opens up possibilities...', explanation: 'HMW questions transform problems into opportunities for ideation.' },
+                    { question: 'What is the purpose of insight synthesis?', options: ['Creating reports', 'Finding patterns in research', 'Building prototypes', 'Running tests'], correct: 1, hint: 'It happens after gathering lots of data...', explanation: 'Synthesis helps identify meaningful patterns from research findings.' },
+                    { question: 'A problem statement should NOT include:', options: ['User needs', 'Insights', 'Specific solutions', 'Context'], correct: 2, hint: 'Keep it open-ended...', explanation: 'Including solutions limits creative exploration in the Ideate phase.' }
+                ],
+                'ide-quiz': [
+                    { question: 'What is the main rule of brainstorming?', options: ['Be critical', 'Defer judgment', 'Focus on feasibility', 'Work alone'], correct: 1, hint: 'Save evaluation for later...', explanation: 'Deferring judgment encourages free idea generation without self-censoring.' },
+                    { question: 'SCAMPER stands for Substitute, Combine, Adapt, Modify, Put to other uses, Eliminate, and:', options: ['Repeat', 'Reverse', 'Research', 'Review'], correct: 1, hint: 'Think about changing direction...', explanation: 'Reverse means rearranging or doing the opposite.' },
+                    { question: 'Why generate "wild" ideas?', options: ['They\'re always best', 'They inspire practical solutions', 'Users prefer them', 'They\'re easier'], correct: 1, hint: 'They serve as creative catalysts...', explanation: 'Wild ideas can spark innovative thinking and lead to breakthrough solutions.' },
+                    { question: 'Quantity over quality in ideation means:', options: ['More ideas = more chances for good ones', 'Quality doesn\'t matter', 'Speed is everything', 'Skip evaluation'], correct: 0, hint: 'It\'s about increasing your odds...', explanation: 'Generating many ideas increases the probability of finding great ones.' },
+                    { question: 'What is "Yes, and..." thinking?', options: ['Agreeing with everything', 'Building on others\' ideas', 'Saying yes to clients', 'Accepting constraints'], correct: 1, hint: 'It\'s a collaborative technique...', explanation: 'Yes, and... builds on ideas instead of shutting them down.' }
+                ],
+                'pro-quiz': [
+                    { question: 'What is the main purpose of prototyping?', options: ['Creating final products', 'Learning through making', 'Impressing stakeholders', 'Documentation'], correct: 1, hint: 'It\'s about discovery...', explanation: 'Prototypes help learn about solutions through tangible exploration.' },
+                    { question: 'Low-fidelity prototypes are best for:', options: ['Final presentations', 'Early exploration', 'User testing only', 'Technical validation'], correct: 1, hint: 'They\'re quick and cheap...', explanation: 'Lo-fi prototypes enable quick iteration in early design stages.' },
+                    { question: 'What does "fail fast" mean in prototyping?', options: ['Make mistakes quickly to learn', 'Give up early', 'Skip testing', 'Rush the process'], correct: 0, hint: 'It\'s about learning velocity...', explanation: 'Failing fast means learning from quick experiments before investing heavily.' },
+                    { question: 'Which is NOT a prototype type?', options: ['Paper prototype', 'Wireframe', 'Final product', 'Clickable mockup'], correct: 2, hint: 'One of these is too polished...', explanation: 'Final products are the outcome, not the experimental prototype.' },
+                    { question: 'Prototypes should be:', options: ['Perfect and polished', 'Just enough to test ideas', 'Fully functional', 'Expensive'], correct: 1, hint: 'Think minimum viable...', explanation: 'Prototypes need only enough fidelity to test specific hypotheses.' }
+                ],
+                'tes-quiz': [
+                    { question: 'The main goal of testing is to:', options: ['Prove you\'re right', 'Learn and iterate', 'Get approval', 'Finish the project'], correct: 1, hint: 'It\'s about improvement...', explanation: 'Testing provides learning opportunities to improve solutions.' },
+                    { question: 'During user testing, you should:', options: ['Defend your design', 'Observe without interfering', 'Guide users to success', 'Explain everything'], correct: 1, hint: 'Let users show you naturally...', explanation: 'Observing unbiased user behavior reveals genuine usability insights.' },
+                    { question: 'What is A/B testing?', options: ['Testing with 2 users', 'Comparing 2 versions', 'Testing A and B features', 'Alpha and Beta testing'], correct: 1, hint: 'It\'s about comparison...', explanation: 'A/B testing compares two versions to see which performs better.' },
+                    { question: 'When should you iterate?', options: ['Only after major failures', 'Continuously based on feedback', 'At project end', 'Never'], correct: 1, hint: 'Design is ongoing...', explanation: 'Continuous iteration based on feedback leads to better solutions.' },
+                    { question: 'Negative feedback should be:', options: ['Ignored', 'Valued as learning', 'Argued against', 'Hidden from stakeholders'], correct: 1, hint: 'It\'s actually valuable...', explanation: 'Negative feedback reveals improvement opportunities and blind spots.' }
+                ]
+            },
+            scenarios: {
+                'emp-scenario': [
+                    {
+                        situation: 'You\'re observing users at a coffee shop for a mobile ordering app. A elderly woman struggles with the current system. What do you do?',
+                        options: [
+                            { text: 'Immediately help her complete the order', score: 30 },
+                            { text: 'Observe quietly and take notes on her difficulties', score: 100 },
+                            { text: 'Ask the staff about common problems', score: 60 },
+                            { text: 'Leave and find younger users to observe', score: 10 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Quiet observation reveals genuine pain points without influencing natural behavior.'
+                    },
+                    {
+                        situation: 'During a user interview, the participant gives very short answers. How do you proceed?',
+                        options: [
+                            { text: 'Move on to the next participant', score: 20 },
+                            { text: 'Ask more open-ended "tell me about..." questions', score: 100 },
+                            { text: 'Show them the prototype to get reactions', score: 40 },
+                            { text: 'Ask yes/no questions instead', score: 30 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Open-ended questions encourage deeper responses and richer insights.'
+                    },
+                    {
+                        situation: 'You notice a user workaround that wasn\'t in your research plan. What should you do?',
+                        options: [
+                            { text: 'Ignore it - stick to your plan', score: 10 },
+                            { text: 'Explore this unexpected finding deeper', score: 100 },
+                            { text: 'Note it for future research', score: 60 },
+                            { text: 'Ask if it\'s a common practice', score: 80 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Unexpected findings often lead to the most valuable insights.'
+                    }
+                ],
+                'pro-scenario': [
+                    {
+                        situation: 'You have limited time and budget. How should you prototype a new checkout flow?',
+                        options: [
+                            { text: 'Build a fully coded prototype', score: 20 },
+                            { text: 'Create paper sketches and walk through with users', score: 100 },
+                            { text: 'Design pixel-perfect mockups', score: 40 },
+                            { text: 'Wait until you have more resources', score: 10 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Paper prototypes allow quick testing and iteration with minimal investment.'
+                    },
+                    {
+                        situation: 'Stakeholders want to see the final design before any testing. What do you do?',
+                        options: [
+                            { text: 'Show them the final design as requested', score: 20 },
+                            { text: 'Explain why testing lo-fi prototypes first saves time and money', score: 100 },
+                            { text: 'Test secretly without telling them', score: 30 },
+                            { text: 'Skip testing entirely', score: 10 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Educating stakeholders on the value of early testing leads to better outcomes.'
+                    },
+                    {
+                        situation: 'Your prototype test reveals a major flaw in your concept. How do you proceed?',
+                        options: [
+                            { text: 'Abandon the project', score: 10 },
+                            { text: 'Pivot based on learnings and create a new prototype', score: 100 },
+                            { text: 'Try to fix the flaw in the current design', score: 50 },
+                            { text: 'Test with different users who might like it', score: 20 }
+                        ],
+                        bestAnswer: 1,
+                        explanation: 'Major flaws often indicate the need for a pivot rather than incremental fixes.'
+                    }
+                ]
+            },
+            interviews: {
+                'emp-interview': [
+                    {
+                        persona: { name: 'Sarah Chen', role: 'Busy Parent', avatar: '👩', context: 'Works full-time and manages household for a family of 4' },
+                        questions: [
+                            { text: 'What\'s the most challenging part of your morning routine?', goodResponses: ['Getting kids ready on time', 'No time for breakfast', 'Managing multiple schedules'], insight: 'Time management is a critical pain point' },
+                            { text: 'How do you currently plan your family\'s meals?', goodResponses: ['We don\'t really plan', 'Quick mental list', 'Whatever is in the fridge'], insight: 'Lack of meal planning system' },
+                            { text: 'What would make your evenings easier?', goodResponses: ['Pre-planned meals', 'Less decision making', 'Quick healthy options'], insight: 'Decision fatigue is real' }
+                        ]
+                    },
+                    {
+                        persona: { name: 'Marcus Johnson', role: 'College Student', avatar: '👨‍🎓', context: 'Junior studying engineering, lives on campus' },
+                        questions: [
+                            { text: 'How do you manage your study time?', goodResponses: ['I don\'t really', 'Cramming before exams', 'Trying different apps'], insight: 'Students struggle with time management' },
+                            { text: 'What\'s your biggest academic challenge?', goodResponses: ['Staying focused', 'Too many distractions', 'Balancing social life'], insight: 'Focus and balance are key issues' },
+                            { text: 'What would help you study more effectively?', goodResponses: ['Better planning tools', 'Accountability', 'Quiet spaces'], insight: 'Need for structure and environment' }
+                        ]
+                    }
+                ]
+            },
+            memoryPairs: {
+                'emp-memory': [
+                    { term: 'Observation', match: '👁️ Watching users' },
+                    { term: 'Interview', match: '🎤 Asking questions' },
+                    { term: 'Empathy Map', match: '🗺️ User feelings' },
+                    { term: 'Pain Point', match: '😣 User struggle' },
+                    { term: 'Journey Map', match: '🛤️ User experience' },
+                    { term: 'Persona', match: '👤 User archetype' }
+                ]
+            },
+            sequences: {
+                'def-sequence': {
+                    title: 'Problem Definition Process',
+                    items: [
+                        'Gather user research insights',
+                        'Identify patterns and themes',
+                        'Create user personas',
+                        'Define point of view statement',
+                        'Generate "How Might We" questions'
+                    ]
+                },
+                'pro-sequence': {
+                    title: 'Prototyping Process',
+                    items: [
+                        'Identify key features to test',
+                        'Choose appropriate fidelity level',
+                        'Create initial prototype',
+                        'Test with users',
+                        'Iterate based on feedback'
+                    ]
+                }
+            },
+            matchPairs: {
+                'def-match': [
+                    { left: 'User interviews', right: 'Primary research' },
+                    { left: 'Competitor analysis', right: 'Secondary research' },
+                    { left: 'Empathy mapping', right: 'Synthesis tool' },
+                    { left: 'HMW questions', right: 'Problem framing' }
+                ],
+                'pro-match': [
+                    { left: 'Paper prototype', right: 'Quick sketches' },
+                    { left: 'Wireframe', right: 'Digital layout' },
+                    { left: 'Mockup', right: 'Visual design' },
+                    { left: 'Clickable prototype', right: 'Interactive testing' }
+                ]
+            },
+            dragDropItems: {
+                'def-dragdrop': {
+                    title: 'Organize insights into the correct categories',
+                    items: [
+                        { text: 'Users want faster checkout', category: 'Need' },
+                        { text: 'Current process takes 5+ minutes', category: 'Pain Point' },
+                        { text: 'Mobile users abandon 60% of carts', category: 'Data' },
+                        { text: 'Users love one-click ordering', category: 'Delight' }
+                    ],
+                    categories: ['Need', 'Pain Point', 'Data', 'Delight']
+                }
+            },
+            spotErrors: {
+                'emp-spot': {
+                    title: 'Identify the flawed empathy practice',
+                    steps: [
+                        { text: 'Schedule 1-hour interview sessions', isError: false },
+                        { text: 'Prepare open-ended questions', isError: false },
+                        { text: 'Show users your solution first', isError: true, explanation: 'Showing solutions biases responses. Stay open and curious first.' },
+                        { text: 'Record the session with permission', isError: false },
+                        { text: 'Follow up on interesting tangents', isError: false }
+                    ]
+                },
+                'def-spot': {
+                    title: 'Find the problematic problem statement',
+                    steps: [
+                        { text: 'Young professionals need to save time', isError: false },
+                        { text: 'We need to build a mobile app', isError: true, explanation: 'This is a solution, not a problem statement. Focus on needs, not solutions.' },
+                        { text: 'Parents struggle with meal planning', isError: false },
+                        { text: 'Students need better focus tools', isError: false }
+                    ]
+                },
+                'tes-spot': {
+                    title: 'Find the testing mistake',
+                    steps: [
+                        { text: 'Recruit 5-7 representative users', isError: false },
+                        { text: 'Prepare testing scenarios', isError: false },
+                        { text: 'Help users when they get stuck', isError: true, explanation: 'Don\'t help during tests - struggle reveals usability issues.' },
+                        { text: 'Record observations and quotes', isError: false },
+                        { text: 'Synthesize findings into themes', isError: false }
+                    ]
+                }
+            },
+            scamperPrompts: [
+                { letter: 'S', meaning: 'Substitute', prompt: 'What can you substitute in a traditional classroom to improve learning?' },
+                { letter: 'C', meaning: 'Combine', prompt: 'How could you combine a fitness app with social networking?' },
+                { letter: 'A', meaning: 'Adapt', prompt: 'How could you adapt restaurant ordering for people with visual impairments?' },
+                { letter: 'M', meaning: 'Modify', prompt: 'How could you modify a shopping cart to reduce abandonment?' },
+                { letter: 'P', meaning: 'Put to other uses', prompt: 'What other uses could a delivery drone have beyond packages?' },
+                { letter: 'E', meaning: 'Eliminate', prompt: 'What could you eliminate from the airport security process?' },
+                { letter: 'R', meaning: 'Reverse', prompt: 'What if customers designed products and companies manufactured them?' }
+            ],
+            brainstormChallenges: [
+                { topic: 'Reduce food waste in restaurants', minIdeas: 8, timeLimit: 60 },
+                { topic: 'Make public transportation more appealing', minIdeas: 8, timeLimit: 60 },
+                { topic: 'Help elderly people stay connected with family', minIdeas: 8, timeLimit: 60 },
+                { topic: 'Make exercise more fun for kids', minIdeas: 8, timeLimit: 60 }
+            ],
+            worstIdeas: [
+                { problem: 'People don\'t drink enough water', prompt: 'What\'s the WORST way to remind people to drink water?' },
+                { problem: 'Students procrastinate on homework', prompt: 'What\'s the WORST study app you could design?' },
+                { problem: 'People waste too much food', prompt: 'What\'s the WORST way to reduce food waste?' }
+            ],
+            prototypeComponents: {
+                'pro-builder': {
+                    challenge: 'Build a mobile app prototype for ordering food',
+                    requiredComponents: ['Header/Navigation', 'Menu Display', 'Item Selection', 'Cart', 'Checkout', 'Confirmation'],
+                    availableComponents: ['Header/Navigation', 'Menu Display', 'Item Selection', 'Cart', 'Checkout', 'Confirmation', 'Social Sharing', 'Reviews Section', 'Loyalty Points']
+                }
+            },
+            feedbackAnalysis: {
+                'tes-analysis': {
+                    scenario: 'You tested a meal planning app with 10 users. Analyze the feedback:',
+                    feedback: [
+                        { quote: '"I love the recipe suggestions!"', sentiment: 'positive', theme: 'Features' },
+                        { quote: '"Too many steps to add a recipe"', sentiment: 'negative', theme: 'Usability' },
+                        { quote: '"The ingredient list is helpful"', sentiment: 'positive', theme: 'Features' },
+                        { quote: '"I got lost in the menu"', sentiment: 'negative', theme: 'Navigation' },
+                        { quote: '"Wish I could share with family"', sentiment: 'neutral', theme: 'Feature Request' },
+                        { quote: '"Loading is too slow"', sentiment: 'negative', theme: 'Performance' }
+                    ],
+                    questions: [
+                        { question: 'What percentage of feedback was negative?', answer: '50%', options: ['25%', '50%', '75%', '33%'] },
+                        { question: 'What is the most common negative theme?', answer: 'Usability', options: ['Features', 'Usability', 'Performance', 'Navigation'] },
+                        { question: 'What should be the top priority to fix?', answer: 'Simplify recipe adding process', options: ['Add social sharing', 'Simplify recipe adding process', 'Add more recipes', 'Change the color scheme'] }
+                    ]
+                }
+            },
+            iterations: {
+                'tes-iteration': {
+                    scenario: 'Users reported that the checkout process is confusing. Here\'s the current flow:',
+                    currentSteps: ['Add to Cart', 'View Cart', 'Enter Shipping', 'Enter Payment', 'Review', 'Confirm', 'Receipt'],
+                    issues: ['Users don\'t know which step they\'re on', 'Back button loses data', 'No way to edit items from review'],
+                    improvements: [
+                        { text: 'Add progress indicator', correct: true },
+                        { text: 'Add more steps for clarity', correct: false },
+                        { text: 'Auto-save form data', correct: true },
+                        { text: 'Remove the review step', correct: false },
+                        { text: 'Allow editing from review page', correct: true },
+                        { text: 'Require account creation', correct: false }
+                    ]
+                }
+            },
+            rapidFire: {
+                'ide-rapid': [
+                    { question: 'Name a Design Thinking phase', answers: ['empathize', 'define', 'ideate', 'prototype', 'test'] },
+                    { question: 'One word: understanding users deeply', answers: ['empathy', 'empathize', 'understanding'] },
+                    { question: 'What does MVP stand for?', answers: ['minimum viable product'] },
+                    { question: 'Tool for understanding user emotions', answers: ['empathy map', 'empathymap'] },
+                    { question: 'Testing with two versions', answers: ['ab testing', 'a/b testing', 'ab test'] },
+                    { question: 'Quick rough prototype material', answers: ['paper', 'cardboard', 'sketch'] },
+                    { question: '"How Might We" is a type of...', answers: ['question', 'statement', 'prompt'] },
+                    { question: 'Person-based user representation', answers: ['persona', 'archetype', 'user persona'] },
+                    { question: 'Learning from failure quickly', answers: ['fail fast', 'failfast', 'iterate'] },
+                    { question: 'S in SCAMPER', answers: ['substitute'] }
+                ]
+            },
+            story: [
+                { chapter: 1, title: 'The Problem Fog', content: 'Welcome to Innovia, a land where creativity once flourished. But a mysterious Problem Fog has descended, clouding the minds of its inhabitants. As a Design Innovator, you must use the power of Design Thinking to clear the fog and restore creativity to the land.' },
+                { chapter: 2, title: 'Empathize Forest', content: 'Your journey begins in the Empathize Forest, where you must learn to understand the struggles of Innovia\'s citizens. Only by truly listening and observing can you begin to understand the source of the fog.' },
+                { chapter: 3, title: 'Define Desert', content: 'Armed with insights, you traverse the Define Desert. Here, scattered clues must be assembled into clear problem statements. The desert sun reveals truth - but only to those who can see past illusions.' },
+                { chapter: 4, title: 'Ideate Island', content: 'You reach Ideate Island, a place of infinite possibilities. Here, ideas flow like water, and creativity knows no bounds. Generate as many solutions as you can - quantity leads to quality.' },
+                { chapter: 5, title: 'Prototype Palace', content: 'The Prototype Palace awaits, where ideas take physical form. Build, test, and iterate. Remember: a prototype is worth a thousand meetings.' },
+                { chapter: 6, title: 'Testing Tower', content: 'Finally, you climb the Testing Tower. Here, your solutions face the ultimate trial - real user feedback. Listen, learn, and improve.' },
+                { chapter: 7, title: 'The Final Challenge', content: 'With all five phases mastered, you face the source of the Problem Fog. Use everything you\'ve learned to banish it forever.' },
+                { chapter: 8, title: 'Victory', content: 'The fog lifts! Innovia celebrates as creativity returns. But remember, Design Thinking is a cycle - there will always be new problems to solve, new users to help, new solutions to discover.' }
+            ],
+            achievements: [
+                { id: 'empathy_master', name: 'Empathy Master', icon: '💗', description: 'Complete all Empathize games', requirement: { world: 'empathize', count: 5 } },
+                { id: 'problem_framer', name: 'Problem Framer', icon: '🎯', description: 'Complete all Define games', requirement: { world: 'define', count: 5 } },
+                { id: 'idea_generator', name: 'Idea Generator', icon: '💡', description: 'Complete all Ideate games', requirement: { world: 'ideate', count: 5 } },
+                { id: 'prototype_champion', name: 'Prototype Champion', icon: '🔧', description: 'Complete all Prototype games', requirement: { world: 'prototype', count: 5 } },
+                { id: 'test_wizard', name: 'Test Wizard', icon: '🧪', description: 'Complete all Test games', requirement: { world: 'test', count: 5 } },
+                { id: 'innovation_hero', name: 'Innovation Hero', icon: '🏆', description: 'Complete all worlds', requirement: { type: 'all' } },
+                { id: 'speed_demon', name: 'Speed Demon', icon: '⚡', description: 'Complete a game in under 30 seconds', requirement: { type: 'speed', time: 30 } },
+                { id: 'perfectionist', name: 'Perfectionist', icon: '✨', description: 'Get 100% on any quiz', requirement: { type: 'perfect' } }
+            ]
+        };
+
+        // ==================== GAME STATE ====================
+        let gameState = {
+            player: {
+                name: 'Designer',
+                avatar: '🦊',
+                level: 1,
+                xp: 0,
+                hints: 5,
+                achievements: [],
+                gameProgress: {}
+            },
+            currentView: 'worlds',
+            currentWorld: null,
+            currentGame: null,
+            gameSession: null
+        };
+
+        // Load saved state
+        function loadGameState() {
+            const saved = localStorage.getItem('thinkcraft_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                gameState.player = { ...gameState.player, ...parsed.player };
+            }
+            updateUI();
+        }
+
+        // Save state
+        function saveGameState() {
+            localStorage.setItem('thinkcraft_state', JSON.stringify({ player: gameState.player }));
+        }
+
+        // ==================== UI FUNCTIONS ====================
+        function updateUI() {
+            // Update header
+            document.getElementById('playerAvatar').textContent = gameState.player.avatar;
+            document.getElementById('playerName').textContent = gameState.player.name;
+            document.getElementById('playerLevel').textContent = gameState.player.level;
+            document.getElementById('hintsCount').textContent = gameState.player.hints;
+            
+            // XP calculation
+            const xpForCurrentLevel = (gameState.player.level - 1) * 500;
+            const xpForNextLevel = gameState.player.level * 500;
+            const currentLevelXP = gameState.player.xp - xpForCurrentLevel;
+            const xpNeeded = xpForNextLevel - xpForCurrentLevel;
+            const progress = (currentLevelXP / xpNeeded) * 100;
+            
+            document.getElementById('currentXP').textContent = currentLevelXP;
+            document.getElementById('nextLevelXP').textContent = xpNeeded;
+            document.getElementById('xpFill').style.width = `${progress}%`;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            
+            icon.textContent = type === 'success' ? '✓' : '✗';
+            msg.textContent = message;
+            toast.className = `toast ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff6b9d', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+            
+            for (let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.top = '100%';
+                piece.style.animationDelay = Math.random() * 0.5 + 's';
+                container.appendChild(piece);
+            }
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 2000);
+        }
+
+        function addXP(amount) {
+            gameState.player.xp += amount;
+            const xpForNextLevel = gameState.player.level * 500;
+            
+            if (gameState.player.xp >= xpForNextLevel) {
+                gameState.player.level++;
+                showToast(`🎉 Level Up! You're now level ${gameState.player.level}!`, 'success');
+                showConfetti();
+            }
+            
+            saveGameState();
+            updateUI();
+        }
+
+        // ==================== PARTICLES ====================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['empathize', 'define', 'ideate', 'prototype', 'test'];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.backgroundColor = `hsl(var(--${color}))`;
+                particle.style.width = (Math.random() * 4 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderWorlds() {
+            let html = '<div class="worlds-grid">';
+            
+            gameData.worlds.forEach((world, index) => {
+                const completedGames = world.games.filter(g => 
+                    gameState.player.gameProgress[g.id]?.completed
+                ).length;
+                const progress = (completedGames / world.games.length) * 100;
+                const isLocked = index > 0 && !isWorldUnlocked(index);
+                
+                html += `
+                    <div class="world-card ${world.color} ${isLocked ? 'locked' : ''}" onclick="${isLocked ? '' : `selectWorld('${world.id}')`}">
+                        <div class="world-header">
+                            <div class="world-icon ${world.color}">${world.icon}</div>
+                            <div>
+                                <h3 class="world-title">${world.name}</h3>
+                                <p class="world-subtitle">${completedGames}/${world.games.length} completed</p>
+                            </div>
+                        </div>
+                        <p class="world-description">${world.description}</p>
+                        <div class="world-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill ${world.color}" style="width: ${progress}%"></div>
+                            </div>
+                            <span class="progress-text">${Math.round(progress)}%</span>
+                        </div>
+                        ${isLocked ? '<p style="margin-top: 12px; color: hsl(var(--warning));">🔒 Complete previous world to unlock</p>' : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function isWorldUnlocked(worldIndex) {
+            if (worldIndex === 0) return true;
+            const prevWorld = gameData.worlds[worldIndex - 1];
+            const completedGames = prevWorld.games.filter(g => 
+                gameState.player.gameProgress[g.id]?.completed
+            ).length;
+            return completedGames >= 3; // Need 3 games to unlock next world
+        }
+
+        function selectWorld(worldId) {
+            gameState.currentWorld = gameData.worlds.find(w => w.id === worldId);
+            gameState.currentView = 'games';
+            renderGames();
+        }
+
+        function renderGames() {
+            const world = gameState.currentWorld;
+            let html = `
+                <div class="games-section">
+                    <div class="games-header">
+                        <h2>${world.icon} ${world.name}</h2>
+                        <button class="back-btn" onclick="backToWorlds()">← Back</button>
+                    </div>
+                    <div class="games-list">
+            `;
+            
+            world.games.forEach(game => {
+                const progress = gameState.player.gameProgress[game.id];
+                const completed = progress?.completed;
+                
+                html += `
+                    <div class="game-card" onclick="startGame('${game.id}')">
+                        <div class="game-icon ${world.color}">${getGameIcon(game.type)}</div>
+                        <div class="game-info">
+                            <h4 class="game-name">${game.name}</h4>
+                            <p class="game-desc">${game.description}</p>
+                        </div>
+                        <div class="game-status">
+                            ${completed ? 
+                                `<span class="completed-badge">✓ ${progress.score}</span>` : 
+                                '<button class="play-btn">▶</button>'
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function getGameIcon(type) {
+            const icons = {
+                quiz: '❓', scenario: '🎭', interview: '💬', dragdrop: '🎯',
+                memory: '🧠', spotError: '🔍', sequence: '📋', scamper: '🎴',
+                rapidFire: '⚡', brainstorm: '💡', worstIdea: '🙃', builder: '🔧',
+                match: '🔗', analysis: '📊', iteration: '🔄', final: '🏆'
+            };
+            return icons[type] || '🎮';
+        }
+
+        function backToWorlds() {
+            gameState.currentView = 'worlds';
+            gameState.currentWorld = null;
+            renderWorlds();
+        }
+
+        // ==================== GAME ENGINES ====================
+        function startGame(gameId) {
+            const world = gameState.currentWorld;
+            const game = world.games.find(g => g.id === gameId);
+            gameState.currentGame = game;
+            
+            gameState.gameSession = {
+                startTime: Date.now(),
+                score: 0,
+                currentQuestion: 0,
+                answers: [],
+                hintsUsed: 0,
+                showHint: false
+            };
+            
+            renderGame();
+        }
+
+        function renderGame() {
+            const game = gameState.currentGame;
+            
+            switch (game.type) {
+                case 'quiz': renderQuizGame(); break;
+                case 'scenario': renderScenarioGame(); break;
+                case 'interview': renderInterviewGame(); break;
+                case 'memory': renderMemoryGame(); break;
+                case 'sequence': renderSequenceGame(); break;
+                case 'match': renderMatchGame(); break;
+                case 'dragdrop': renderDragDropGame(); break;
+                case 'spotError': renderSpotErrorGame(); break;
+                case 'scamper': renderScamperGame(); break;
+                case 'brainstorm': renderBrainstormGame(); break;
+                case 'worstIdea': renderWorstIdeaGame(); break;
+                case 'builder': renderBuilderGame(); break;
+                case 'analysis': renderAnalysisGame(); break;
+                case 'iteration': renderIterationGame(); break;
+                case 'rapidFire': renderRapidFireGame(); break;
+                case 'final': renderFinalGame(); break;
+                default: renderQuizGame();
+            }
+        }
+
+        // Quiz Game
+        function renderQuizGame() {
+            const questions = gameData.quizQuestions[gameState.currentGame.id] || gameData.quizQuestions['emp-quiz'];
+            const session = gameState.gameSession;
+            const q = questions[session.currentQuestion];
+            
+            if (!q) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>❓ ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <button class="hint-btn" onclick="useHint()" ${session.showHint || gameState.player.hints <= 0 ? 'disabled' : ''}>
+                                💡 Use Hint (${gameState.player.hints})
+                            </button>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <p class="question-number">Question ${session.currentQuestion + 1} of ${questions.length}</p>
+                        <h3 class="question-text">${q.question}</h3>
+                        ${session.showHint ? `<p class="hint-text">💡 Hint: ${q.hint}</p>` : ''}
+                    </div>
+                    
+                    <div class="options-grid">
+            `;
+            
+            q.options.forEach((opt, i) => {
+                const answered = session.answers[session.currentQuestion] !== undefined;
+                const selected = session.answers[session.currentQuestion] === i;
+                const isCorrect = i === q.correct;
+                let className = 'option-btn';
+                
+                if (answered) {
+                    if (isCorrect) className += ' correct';
+                    else if (selected) className += ' wrong';
+                }
+                
+                html += `<button class="${className}" onclick="answerQuiz(${i})" ${answered ? 'disabled' : ''}>${opt}</button>`;
+            });
+            
+            html += '</div>';
+            
+            const answered = session.answers[session.currentQuestion] !== undefined;
+            if (answered) {
+                const wasCorrect = session.answers[session.currentQuestion] === q.correct;
+                html += `
+                    <div class="feedback ${wasCorrect ? 'correct' : 'wrong'}">
+                        <h4>${wasCorrect ? '✓ Correct!' : '✗ Incorrect'}</h4>
+                        <p>${q.explanation}</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="nextQuizQuestion()">
+                            ${session.currentQuestion < questions.length - 1 ? 'Next Question →' : 'Complete Game'}
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function answerQuiz(index) {
+            const questions = gameData.quizQuestions[gameState.currentGame.id] || gameData.quizQuestions['emp-quiz'];
+            const q = questions[gameState.gameSession.currentQuestion];
+            
+            gameState.gameSession.answers[gameState.gameSession.currentQuestion] = index;
+            
+            if (index === q.correct) {
+                gameState.gameSession.score += 100;
+                if (!gameState.gameSession.showHint) {
+                    gameState.gameSession.score += 20; // Bonus for no hint
+                }
+            }
+            
+            renderQuizGame();
+        }
+
+        function nextQuizQuestion() {
+            const questions = gameData.quizQuestions[gameState.currentGame.id] || gameData.quizQuestions['emp-quiz'];
+            gameState.gameSession.currentQuestion++;
+            gameState.gameSession.showHint = false;
+            
+            if (gameState.gameSession.currentQuestion >= questions.length) {
+                completeGame();
+            } else {
+                renderQuizGame();
+            }
+        }
+
+        // Scenario Game
+        function renderScenarioGame() {
+            const scenarios = gameData.scenarios[gameState.currentGame.id] || gameData.scenarios['emp-scenario'];
+            const session = gameState.gameSession;
+            const s = scenarios[session.currentQuestion];
+            
+            if (!s) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🎭 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <p class="question-number">Scenario ${session.currentQuestion + 1} of ${scenarios.length}</p>
+                        <h3 class="question-text">${s.situation}</h3>
+                    </div>
+                    
+                    <div class="options-grid">
+            `;
+            
+            s.options.forEach((opt, i) => {
+                const answered = session.answers[session.currentQuestion] !== undefined;
+                const selected = session.answers[session.currentQuestion] === i;
+                const isBest = i === s.bestAnswer;
+                let className = 'option-btn';
+                
+                if (answered) {
+                    if (isBest) className += ' correct';
+                    else if (selected && !isBest) className += ' wrong';
+                }
+                
+                html += `<button class="${className}" onclick="answerScenario(${i})" ${answered ? 'disabled' : ''}>${opt.text}</button>`;
+            });
+            
+            html += '</div>';
+            
+            const answered = session.answers[session.currentQuestion] !== undefined;
+            if (answered) {
+                const selectedOpt = s.options[session.answers[session.currentQuestion]];
+                html += `
+                    <div class="feedback ${selectedOpt.score === 100 ? 'correct' : 'wrong'}">
+                        <h4>Score: ${selectedOpt.score} points</h4>
+                        <p>${s.explanation}</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="nextScenario()">
+                            ${session.currentQuestion < scenarios.length - 1 ? 'Next Scenario →' : 'Complete Game'}
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function answerScenario(index) {
+            const scenarios = gameData.scenarios[gameState.currentGame.id] || gameData.scenarios['emp-scenario'];
+            const s = scenarios[gameState.gameSession.currentQuestion];
+            
+            gameState.gameSession.answers[gameState.gameSession.currentQuestion] = index;
+            gameState.gameSession.score += s.options[index].score;
+            
+            renderScenarioGame();
+        }
+
+        function nextScenario() {
+            const scenarios = gameData.scenarios[gameState.currentGame.id] || gameData.scenarios['emp-scenario'];
+            gameState.gameSession.currentQuestion++;
+            
+            if (gameState.gameSession.currentQuestion >= scenarios.length) {
+                completeGame();
+            } else {
+                renderScenarioGame();
+            }
+        }
+
+        // Memory Game
+        function renderMemoryGame() {
+            const pairs = gameData.memoryPairs[gameState.currentGame.id] || gameData.memoryPairs['emp-memory'];
+            const session = gameState.gameSession;
+            
+            if (!session.cards) {
+                const allCards = [];
+                pairs.forEach((pair, i) => {
+                    allCards.push({ id: i * 2, pairId: i, text: pair.term, type: 'term' });
+                    allCards.push({ id: i * 2 + 1, pairId: i, text: pair.match, type: 'match' });
+                });
+                session.cards = shuffleArray(allCards);
+                session.flipped = [];
+                session.matched = [];
+            }
+            
+            if (session.matched.length === pairs.length * 2) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🧠 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <span>Matches: ${session.matched.length / 2}/${pairs.length}</span>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="memory-grid">
+            `;
+            
+            session.cards.forEach(card => {
+                const isFlipped = session.flipped.includes(card.id);
+                const isMatched = session.matched.includes(card.id);
+                let className = 'memory-card';
+                if (isFlipped) className += ' flipped';
+                if (isMatched) className += ' matched';
+                
+                html += `
+                    <div class="${className}" onclick="flipCard(${card.id})">
+                        ${isFlipped || isMatched ? card.text : '❓'}
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function flipCard(cardId) {
+            const session = gameState.gameSession;
+            
+            if (session.flipped.length >= 2) return;
+            if (session.flipped.includes(cardId)) return;
+            if (session.matched.includes(cardId)) return;
+            
+            session.flipped.push(cardId);
+            
+            if (session.flipped.length === 2) {
+                const [first, second] = session.flipped.map(id => 
+                    session.cards.find(c => c.id === id)
+                );
+                
+                if (first.pairId === second.pairId) {
+                    session.matched.push(first.id, second.id);
+                    session.score += 50;
+                    session.flipped = [];
+                    
+                    const pairs = gameData.memoryPairs[gameState.currentGame.id] || gameData.memoryPairs['emp-memory'];
+                    if (session.matched.length === pairs.length * 2) {
+                        setTimeout(completeGame, 500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        session.flipped = [];
+                        renderMemoryGame();
+                    }, 1000);
+                }
+            }
+            
+            renderMemoryGame();
+        }
+
+        // Sequence Game
+        function renderSequenceGame() {
+            const seqData = gameData.sequences[gameState.currentGame.id] || gameData.sequences['def-sequence'];
+            const session = gameState.gameSession;
+            
+            if (!session.items) {
+                session.items = shuffleArray([...seqData.items]);
+                session.submitted = false;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>📋 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${seqData.title}</h3>
+                        <p style="color: hsl(var(--muted-foreground))">Arrange the steps in the correct order</p>
+                    </div>
+                    
+                    <div class="sequence-items">
+            `;
+            
+            session.items.forEach((item, i) => {
+                html += `
+                    <div class="sequence-item">
+                        <span class="sequence-number">${i + 1}</span>
+                        <span>${item}</span>
+                        <div class="sequence-controls">
+                            <button class="seq-btn" onclick="moveSequence(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+                            <button class="seq-btn" onclick="moveSequence(${i}, 1)" ${i === session.items.length - 1 ? 'disabled' : ''}>↓</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            if (session.submitted) {
+                const correct = JSON.stringify(session.items) === JSON.stringify(seqData.items);
+                html += `
+                    <div class="feedback ${correct ? 'correct' : 'wrong'}">
+                        <h4>${correct ? '✓ Perfect Order!' : '✗ Not quite right'}</h4>
+                        <p>${correct ? 'You arranged all steps correctly!' : 'The correct order has been shown above.'}</p>
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="action-btns">
+                    ${!session.submitted ? 
+                        '<button class="primary-btn" onclick="submitSequence()">Check Order</button>' :
+                        '<button class="primary-btn" onclick="completeGame()">Continue</button>'
+                    }
+                </div>
+            </div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function moveSequence(index, direction) {
+            const session = gameState.gameSession;
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= session.items.length) return;
+            
+            [session.items[index], session.items[newIndex]] = [session.items[newIndex], session.items[index]];
+            renderSequenceGame();
+        }
+
+        function submitSequence() {
+            const seqData = gameData.sequences[gameState.currentGame.id] || gameData.sequences['def-sequence'];
+            const session = gameState.gameSession;
+            
+            session.submitted = true;
+            
+            let correctCount = 0;
+            session.items.forEach((item, i) => {
+                if (item === seqData.items[i]) correctCount++;
+            });
+            
+            session.score = Math.round((correctCount / seqData.items.length) * 300);
+            session.items = [...seqData.items]; // Show correct order
+            
+            renderSequenceGame();
+        }
+
+        // Match Game
+        function renderMatchGame() {
+            const pairs = gameData.matchPairs[gameState.currentGame.id] || gameData.matchPairs['def-match'];
+            const session = gameState.gameSession;
+            
+            if (!session.leftItems) {
+                session.leftItems = shuffleArray(pairs.map((p, i) => ({ id: i, text: p.left })));
+                session.rightItems = shuffleArray(pairs.map((p, i) => ({ id: i, text: p.right })));
+                session.selectedLeft = null;
+                session.selectedRight = null;
+                session.matched = [];
+            }
+            
+            if (session.matched.length === pairs.length) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🔗 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <span>Matched: ${session.matched.length}/${pairs.length}</span>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="match-grid">
+                        <div class="match-column">
+                            <h4>Terms</h4>
+            `;
+            
+            session.leftItems.forEach(item => {
+                const isMatched = session.matched.includes(item.id);
+                const isSelected = session.selectedLeft === item.id;
+                let className = 'match-item';
+                if (isMatched) className += ' matched';
+                if (isSelected) className += ' selected';
+                
+                html += `
+                    <div class="${className}" onclick="selectMatch('left', ${item.id})">
+                        ${item.text}
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                        <div class="match-column">
+                            <h4>Definitions</h4>
+            `;
+            
+            session.rightItems.forEach(item => {
+                const isMatched = session.matched.includes(item.id);
+                const isSelected = session.selectedRight === item.id;
+                let className = 'match-item';
+                if (isMatched) className += ' matched';
+                if (isSelected) className += ' selected';
+                
+                html += `
+                    <div class="${className}" onclick="selectMatch('right', ${item.id})">
+                        ${item.text}
+                    </div>
+                `;
+            });
+            
+            html += '</div></div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function selectMatch(side, id) {
+            const session = gameState.gameSession;
+            
+            if (session.matched.includes(id)) return;
+            
+            if (side === 'left') {
+                session.selectedLeft = id;
+            } else {
+                session.selectedRight = id;
+            }
+            
+            if (session.selectedLeft !== null && session.selectedRight !== null) {
+                if (session.selectedLeft === session.selectedRight) {
+                    session.matched.push(session.selectedLeft);
+                    session.score += 50;
+                }
+                session.selectedLeft = null;
+                session.selectedRight = null;
+            }
+            
+            renderMatchGame();
+        }
+
+        // Spot Error Game
+        function renderSpotErrorGame() {
+            const data = gameData.spotErrors[gameState.currentGame.id] || gameData.spotErrors['emp-spot'];
+            const session = gameState.gameSession;
+            
+            if (!session.revealed) {
+                session.revealed = false;
+                session.selected = null;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🔍 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="spot-error-container">
+                        <div class="question-area">
+                            <h3 class="question-text">${data.title}</h3>
+                            <p style="color: hsl(var(--muted-foreground))">Click on the step that contains an error</p>
+                        </div>
+                        
+                        <div class="process-steps">
+            `;
+            
+            data.steps.forEach((step, i) => {
+                let className = 'process-step';
+                if (session.revealed) {
+                    if (step.isError) className += ' error';
+                    else className += ' correct';
+                } else if (session.selected === i) {
+                    className += ' selected';
+                }
+                
+                html += `
+                    <div class="${className}" onclick="selectError(${i})">
+                        <span class="step-number">${i + 1}</span>
+                        <span>${step.text}</span>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            if (session.revealed) {
+                const errorStep = data.steps.find(s => s.isError);
+                const wasCorrect = data.steps[session.selected]?.isError;
+                
+                html += `
+                    <div class="feedback ${wasCorrect ? 'correct' : 'wrong'}">
+                        <h4>${wasCorrect ? '✓ You found the error!' : '✗ That wasn\'t the error'}</h4>
+                        <p>${errorStep.explanation}</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="completeGame()">Continue</button>
+                    </div>
+                `;
+                
+                if (wasCorrect) session.score = 200;
+            } else {
+                html += `
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="checkError()" ${session.selected === null ? 'disabled' : ''}>
+                            Check Selection
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += '</div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function selectError(index) {
+            if (gameState.gameSession.revealed) return;
+            gameState.gameSession.selected = index;
+            renderSpotErrorGame();
+        }
+
+        function checkError() {
+            gameState.gameSession.revealed = true;
+            renderSpotErrorGame();
+        }
+
+        // Interview Game
+        function renderInterviewGame() {
+            const interviews = gameData.interviews[gameState.currentGame.id] || gameData.interviews['emp-interview'];
+            const session = gameState.gameSession;
+            
+            if (!session.interviewIndex) {
+                session.interviewIndex = 0;
+                session.questionIndex = 0;
+                session.responses = [];
+            }
+            
+            const interview = interviews[session.interviewIndex];
+            if (!interview) {
+                completeGame();
+                return;
+            }
+            
+            const question = interview.questions[session.questionIndex];
+            if (!question) {
+                session.interviewIndex++;
+                session.questionIndex = 0;
+                renderInterviewGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>💬 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="interview-container">
+                        <div class="persona-card">
+                            <span class="persona-avatar">${interview.persona.avatar}</span>
+                            <div class="persona-info">
+                                <h3>${interview.persona.name}</h3>
+                                <p class="persona-role">${interview.persona.role}</p>
+                                <p class="persona-context">${interview.persona.context}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="question-area">
+                            <p class="question-number">Question ${session.questionIndex + 1} of ${interview.questions.length}</p>
+                            <h3 class="question-text">"${question.text}"</h3>
+                        </div>
+                        
+                        <div class="options-grid">
+            `;
+            
+            question.goodResponses.forEach((response, i) => {
+                const answered = session.responses[session.questionIndex] !== undefined;
+                const selected = session.responses[session.questionIndex] === i;
+                
+                html += `
+                    <button class="option-btn ${selected ? 'correct' : ''}" 
+                            onclick="selectInterviewResponse(${i})" 
+                            ${answered ? 'disabled' : ''}>
+                        "${response}"
+                    </button>
+                `;
+            });
+            
+            html += '</div>';
+            
+            const answered = session.responses[session.questionIndex] !== undefined;
+            if (answered) {
+                html += `
+                    <div class="response-area">
+                        <h4>📝 Insight Gained:</h4>
+                        <p>${question.insight}</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="nextInterviewQuestion()">Continue</button>
+                    </div>
+                `;
+            }
+            
+            html += '</div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function selectInterviewResponse(index) {
+            gameState.gameSession.responses[gameState.gameSession.questionIndex] = index;
+            gameState.gameSession.score += 50;
+            renderInterviewGame();
+        }
+
+        function nextInterviewQuestion() {
+            gameState.gameSession.questionIndex++;
+            gameState.gameSession.responses = [];
+            renderInterviewGame();
+        }
+
+        // SCAMPER Game
+        function renderScamperGame() {
+            const prompts = gameData.scamperPrompts;
+            const session = gameState.gameSession;
+            
+            if (!session.promptIndex) {
+                session.promptIndex = 0;
+                session.ideas = [];
+            }
+            
+            const prompt = prompts[session.promptIndex];
+            if (!prompt) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🎴 SCAMPER Challenge</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <span>${session.promptIndex + 1}/${prompts.length}</span>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="scamper-card">
+                        <div class="scamper-letter">${prompt.letter}</div>
+                        <h3 class="scamper-meaning">${prompt.meaning}</h3>
+                        <p class="scamper-prompt">${prompt.prompt}</p>
+                        <textarea class="scamper-input" id="scamperInput" placeholder="Type your creative idea here..."></textarea>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button class="secondary-btn" onclick="skipScamper()">Skip</button>
+                        <button class="primary-btn" onclick="submitScamper()">Submit Idea</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function submitScamper() {
+            const input = document.getElementById('scamperInput').value.trim();
+            if (input.length < 10) {
+                showToast('Please write a more detailed idea!', 'error');
+                return;
+            }
+            
+            gameState.gameSession.ideas.push(input);
+            gameState.gameSession.score += 50;
+            gameState.gameSession.promptIndex++;
+            
+            showToast('Great idea! +50 points', 'success');
+            renderScamperGame();
+        }
+
+        function skipScamper() {
+            gameState.gameSession.promptIndex++;
+            renderScamperGame();
+        }
+
+        // Brainstorm Game
+        function renderBrainstormGame() {
+            const challenges = gameData.brainstormChallenges;
+            const session = gameState.gameSession;
+            
+            if (!session.challenge) {
+                session.challenge = challenges[Math.floor(Math.random() * challenges.length)];
+                session.ideas = [];
+                session.timeLeft = session.challenge.timeLimit;
+                session.timerStarted = false;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>💡 Brainstorm Blast</h2>
+                        <div class="game-meta">
+                            <div class="timer ${session.timeLeft < 10 ? 'danger' : session.timeLeft < 20 ? 'warning' : ''}">
+                                ⏱️ ${session.timeLeft}s
+                            </div>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${session.challenge.topic}</h3>
+                        <p style="color: hsl(var(--muted-foreground))">
+                            Generate at least ${session.challenge.minIdeas} ideas! Current: ${session.ideas.length}
+                        </p>
+                    </div>
+                    
+                    <div class="brainstorm-input">
+                        <input type="text" id="brainstormInput" placeholder="Type an idea and press Enter..." 
+                               onkeypress="if(event.key==='Enter')addBrainstormIdea()">
+                        <button class="primary-btn" onclick="addBrainstormIdea()">Add</button>
+                    </div>
+                    
+                    <div class="ideas-list">
+            `;
+            
+            session.ideas.forEach((idea, i) => {
+                html += `
+                    <span class="idea-tag">
+                        ${idea}
+                        <button onclick="removeBrainstormIdea(${i})">×</button>
+                    </span>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    
+                    <div class="action-btns" style="margin-top: 20px;">
+                        <button class="primary-btn" onclick="finishBrainstorm()" 
+                                ${session.ideas.length < session.challenge.minIdeas ? 'disabled' : ''}>
+                            Finish (${session.ideas.length}/${session.challenge.minIdeas} min)
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            
+            if (!session.timerStarted) {
+                session.timerStarted = true;
+                session.timerInterval = setInterval(() => {
+                    session.timeLeft--;
+                    if (session.timeLeft <= 0) {
+                        clearInterval(session.timerInterval);
+                        finishBrainstorm();
+                    } else {
+                        renderBrainstormGame();
+                    }
+                }, 1000);
+            }
+            
+            document.getElementById('brainstormInput').focus();
+        }
+
+        function addBrainstormIdea() {
+            const input = document.getElementById('brainstormInput');
+            const idea = input.value.trim();
+            
+            if (idea.length < 3) return;
+            if (gameState.gameSession.ideas.includes(idea)) {
+                showToast('You already added this idea!', 'error');
+                return;
+            }
+            
+            gameState.gameSession.ideas.push(idea);
+            input.value = '';
+            renderBrainstormGame();
+        }
+
+        function removeBrainstormIdea(index) {
+            gameState.gameSession.ideas.splice(index, 1);
+            renderBrainstormGame();
+        }
+
+        function finishBrainstorm() {
+            const session = gameState.gameSession;
+            if (session.timerInterval) {
+                clearInterval(session.timerInterval);
+            }
+            
+            session.score = session.ideas.length * 30;
+            if (session.ideas.length >= session.challenge.minIdeas) {
+                session.score += 100; // Bonus for meeting goal
+            }
+            
+            completeGame();
+        }
+
+        // Worst Idea Game
+        function renderWorstIdeaGame() {
+            const prompts = gameData.worstIdeas;
+            const session = gameState.gameSession;
+            
+            if (!session.promptIndex) {
+                session.promptIndex = 0;
+                session.ideas = [];
+            }
+            
+            const prompt = prompts[session.promptIndex];
+            if (!prompt) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🙃 Worst Idea Game</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <p style="color: hsl(var(--warning))">Problem: ${prompt.problem}</p>
+                        <h3 class="question-text">${prompt.prompt}</h3>
+                        <p style="color: hsl(var(--muted-foreground))">Bad ideas can inspire good ones!</p>
+                    </div>
+                    
+                    <textarea class="scamper-input" id="worstIdeaInput" 
+                              placeholder="Type your hilariously bad idea here..."></textarea>
+                    
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="submitWorstIdea()">Submit Bad Idea</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function submitWorstIdea() {
+            const input = document.getElementById('worstIdeaInput').value.trim();
+            if (input.length < 10) {
+                showToast('Make it even worse!', 'error');
+                return;
+            }
+            
+            gameState.gameSession.ideas.push(input);
+            gameState.gameSession.score += 50;
+            gameState.gameSession.promptIndex++;
+            
+            showToast('Terrible idea! (That\'s good!) +50 points', 'success');
+            renderWorstIdeaGame();
+        }
+
+        // Prototype Builder Game
+        function renderBuilderGame() {
+            const data = gameData.prototypeComponents[gameState.currentGame.id] || gameData.prototypeComponents['pro-builder'];
+            const session = gameState.gameSession;
+            
+            if (!session.placed) {
+                session.placed = [];
+                session.available = [...data.availableComponents];
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🔧 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${data.challenge}</h3>
+                        <p style="color: hsl(var(--muted-foreground))">
+                            Required: ${data.requiredComponents.join(', ')}
+                        </p>
+                    </div>
+                    
+                    <div class="builder-grid">
+                        <div class="components-panel">
+                            <h4>Components</h4>
+            `;
+            
+            session.available.forEach((comp, i) => {
+                if (!session.placed.includes(comp)) {
+                    html += `
+                        <div class="component-item" onclick="placeComponent('${comp}')">
+                            ➕ ${comp}
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `
+                        </div>
+                        <div class="canvas-area">
+                            ${session.placed.length === 0 ? 
+                                '<div class="canvas-placeholder">Click components to add them to your prototype</div>' :
+                                '<div class="placed-components">' + session.placed.map((comp, i) => `
+                                    <div class="placed-component">
+                                        <span>${i + 1}. ${comp}</span>
+                                        <button onclick="removeComponent(${i})">✕</button>
+                                    </div>
+                                `).join('') + '</div>'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="submitPrototype()">Submit Prototype</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function placeComponent(comp) {
+            gameState.gameSession.placed.push(comp);
+            renderBuilderGame();
+        }
+
+        function removeComponent(index) {
+            gameState.gameSession.placed.splice(index, 1);
+            renderBuilderGame();
+        }
+
+        function submitPrototype() {
+            const data = gameData.prototypeComponents[gameState.currentGame.id] || gameData.prototypeComponents['pro-builder'];
+            const session = gameState.gameSession;
+            
+            let score = 0;
+            data.requiredComponents.forEach(req => {
+                if (session.placed.includes(req)) {
+                    score += 50;
+                }
+            });
+            
+            session.score = score;
+            completeGame();
+        }
+
+        // Drag Drop Game
+        function renderDragDropGame() {
+            const data = gameData.dragDropItems[gameState.currentGame.id] || gameData.dragDropItems['def-dragdrop'];
+            const session = gameState.gameSession;
+            
+            if (!session.placements) {
+                session.placements = {};
+                session.items = shuffleArray([...data.items]);
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🎯 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${data.title}</h3>
+                    </div>
+                    
+                    <div class="drag-drop-container">
+                        <div class="drag-items">
+                            <h4 style="margin-bottom: 12px; color: hsl(var(--muted-foreground))">Items to Categorize</h4>
+            `;
+            
+            session.items.forEach((item, i) => {
+                if (!session.placements[i]) {
+                    html += `
+                        <div class="drag-item" onclick="selectDragItem(${i})">
+                            ${item.text}
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `
+                        </div>
+                        <div class="drop-zones">
+                            <h4 style="margin-bottom: 12px; color: hsl(var(--muted-foreground))">Categories</h4>
+            `;
+            
+            data.categories.forEach(cat => {
+                const placedItems = session.items.filter((item, i) => 
+                    session.placements[i] === cat
+                );
+                
+                html += `
+                    <div class="drop-zone ${placedItems.length > 0 ? 'filled' : ''}" 
+                         onclick="dropInCategory('${cat}')">
+                        <strong>${cat}</strong>
+                        ${placedItems.map(item => `<br><small>${item.text}</small>`).join('')}
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="checkDragDrop()">Check Answers</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        let selectedDragItem = null;
+
+        function selectDragItem(index) {
+            selectedDragItem = index;
+            showToast('Now click a category to place the item', 'success');
+        }
+
+        function dropInCategory(category) {
+            if (selectedDragItem === null) {
+                showToast('Select an item first', 'error');
+                return;
+            }
+            
+            gameState.gameSession.placements[selectedDragItem] = category;
+            selectedDragItem = null;
+            renderDragDropGame();
+        }
+
+        function checkDragDrop() {
+            const data = gameData.dragDropItems[gameState.currentGame.id] || gameData.dragDropItems['def-dragdrop'];
+            const session = gameState.gameSession;
+            
+            let correct = 0;
+            session.items.forEach((item, i) => {
+                if (session.placements[i] === item.category) {
+                    correct++;
+                }
+            });
+            
+            session.score = Math.round((correct / session.items.length) * 300);
+            completeGame();
+        }
+
+        // Feedback Analysis Game
+        function renderAnalysisGame() {
+            const data = gameData.feedbackAnalysis[gameState.currentGame.id] || gameData.feedbackAnalysis['tes-analysis'];
+            const session = gameState.gameSession;
+            
+            if (!session.questionIndex) {
+                session.questionIndex = 0;
+                session.answers = [];
+            }
+            
+            const question = data.questions[session.questionIndex];
+            if (!question) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>📊 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <p style="color: hsl(var(--muted-foreground))">${data.scenario}</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 30px;">
+            `;
+            
+            data.feedback.forEach(fb => {
+                const bgColor = fb.sentiment === 'positive' ? 'var(--success)' : 
+                               fb.sentiment === 'negative' ? 'var(--destructive)' : 'var(--warning)';
+                html += `
+                    <div style="padding: 16px; background: hsl(${bgColor} / 0.1); border-radius: 12px; border-left: 4px solid hsl(${bgColor});">
+                        <p style="font-style: italic;">${fb.quote}</p>
+                        <small style="color: hsl(var(--muted-foreground))">Theme: ${fb.theme}</small>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${question.question}</h3>
+                    </div>
+                    
+                    <div class="options-grid">
+            `;
+            
+            question.options.forEach((opt, i) => {
+                const answered = session.answers[session.questionIndex] !== undefined;
+                const selected = session.answers[session.questionIndex] === opt;
+                const isCorrect = opt === question.answer;
+                let className = 'option-btn';
+                
+                if (answered) {
+                    if (isCorrect) className += ' correct';
+                    else if (selected) className += ' wrong';
+                }
+                
+                html += `<button class="${className}" onclick="answerAnalysis('${opt}')" ${answered ? 'disabled' : ''}>${opt}</button>`;
+            });
+            
+            html += '</div>';
+            
+            const answered = session.answers[session.questionIndex] !== undefined;
+            if (answered) {
+                html += `
+                    <div class="action-btns" style="margin-top: 20px;">
+                        <button class="primary-btn" onclick="nextAnalysisQuestion()">
+                            ${session.questionIndex < data.questions.length - 1 ? 'Next Question' : 'Finish'}
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function answerAnalysis(answer) {
+            const data = gameData.feedbackAnalysis[gameState.currentGame.id] || gameData.feedbackAnalysis['tes-analysis'];
+            const question = data.questions[gameState.gameSession.questionIndex];
+            
+            gameState.gameSession.answers[gameState.gameSession.questionIndex] = answer;
+            if (answer === question.answer) {
+                gameState.gameSession.score += 100;
+            }
+            
+            renderAnalysisGame();
+        }
+
+        function nextAnalysisQuestion() {
+            gameState.gameSession.questionIndex++;
+            renderAnalysisGame();
+        }
+
+        // Iteration Game
+        function renderIterationGame() {
+            const data = gameData.iterations[gameState.currentGame.id] || gameData.iterations['tes-iteration'];
+            const session = gameState.gameSession;
+            
+            if (!session.selections) {
+                session.selections = [];
+                session.submitted = false;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🔄 ${gameState.currentGame.name}</h2>
+                        <div class="game-meta">
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${data.scenario}</h3>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 12px;">Current Flow:</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            ${data.currentSteps.map(step => `
+                                <span style="padding: 8px 16px; background: hsl(var(--secondary)); border-radius: 8px;">${step}</span>
+                            `).join('→')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 12px; color: hsl(var(--destructive));">Issues Reported:</h4>
+                        <ul style="color: hsl(var(--muted-foreground));">
+                            ${data.issues.map(issue => `<li>${issue}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 12px;">Select improvements to implement:</h4>
+                        <div style="display: grid; gap: 12px;">
+            `;
+            
+            data.improvements.forEach((imp, i) => {
+                const isSelected = session.selections.includes(i);
+                const isRevealed = session.submitted;
+                let className = 'option-btn';
+                
+                if (isSelected) className += ' selected';
+                if (isRevealed) {
+                    if (imp.correct && isSelected) className = 'option-btn correct';
+                    else if (!imp.correct && isSelected) className = 'option-btn wrong';
+                    else if (imp.correct && !isSelected) className = 'option-btn correct';
+                }
+                
+                html += `
+                    <button class="${className}" onclick="toggleIteration(${i})" ${session.submitted ? 'disabled' : ''}>
+                        ${imp.text}
+                    </button>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+            `;
+            
+            if (session.submitted) {
+                const correctSelections = data.improvements.filter((imp, i) => 
+                    imp.correct === session.selections.includes(i)
+                ).length;
+                
+                session.score = Math.round((correctSelections / data.improvements.length) * 300);
+                
+                html += `
+                    <div class="feedback ${session.score >= 200 ? 'correct' : 'wrong'}">
+                        <h4>Score: ${session.score} points</h4>
+                        <p>Green items are correct improvements. Red selections were not ideal choices.</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="completeGame()">Continue</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="action-btns">
+                        <button class="primary-btn" onclick="submitIteration()">Submit Selection</button>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function toggleIteration(index) {
+            const session = gameState.gameSession;
+            if (session.submitted) return;
+            
+            const idx = session.selections.indexOf(index);
+            if (idx > -1) {
+                session.selections.splice(idx, 1);
+            } else {
+                session.selections.push(index);
+            }
+            
+            renderIterationGame();
+        }
+
+        function submitIteration() {
+            gameState.gameSession.submitted = true;
+            renderIterationGame();
+        }
+
+        // Rapid Fire Game
+        function renderRapidFireGame() {
+            const questions = gameData.rapidFire[gameState.currentGame.id] || gameData.rapidFire['ide-rapid'];
+            const session = gameState.gameSession;
+            
+            if (!session.questionIndex) {
+                session.questionIndex = 0;
+                session.timeLeft = 10;
+                session.totalTime = 0;
+            }
+            
+            const question = questions[session.questionIndex];
+            if (!question) {
+                completeGame();
+                return;
+            }
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>⚡ Rapid Fire</h2>
+                        <div class="game-meta">
+                            <div class="score">⭐ ${session.score}</div>
+                            <span>${session.questionIndex + 1}/${questions.length}</span>
+                            <button class="back-btn" onclick="exitRapidFire()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="rapid-fire-timer ${session.timeLeft < 3 ? 'danger' : session.timeLeft < 5 ? 'warning' : ''}">
+                        ${session.timeLeft}
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${question.question}</h3>
+                    </div>
+                    
+                    <div class="brainstorm-input">
+                        <input type="text" id="rapidInput" placeholder="Type your answer..." 
+                               onkeypress="if(event.key==='Enter')checkRapidAnswer()">
+                        <button class="primary-btn" onclick="checkRapidAnswer()">Submit</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            document.getElementById('rapidInput').focus();
+            
+            if (!session.timerInterval) {
+                session.timerInterval = setInterval(() => {
+                    session.timeLeft--;
+                    session.totalTime++;
+                    
+                    if (session.timeLeft <= 0) {
+                        session.questionIndex++;
+                        session.timeLeft = 10;
+                    }
+                    
+                    renderRapidFireGame();
+                }, 1000);
+            }
+        }
+
+        function checkRapidAnswer() {
+            const questions = gameData.rapidFire[gameState.currentGame.id] || gameData.rapidFire['ide-rapid'];
+            const question = questions[gameState.gameSession.questionIndex];
+            const input = document.getElementById('rapidInput').value.trim().toLowerCase();
+            
+            if (question.answers.some(a => a.toLowerCase() === input)) {
+                gameState.gameSession.score += 50 + gameState.gameSession.timeLeft * 5; // Time bonus
+                showToast('Correct! +' + (50 + gameState.gameSession.timeLeft * 5), 'success');
+            } else {
+                showToast('Wrong! The answer was: ' + question.answers[0], 'error');
+            }
+            
+            gameState.gameSession.questionIndex++;
+            gameState.gameSession.timeLeft = 10;
+            
+            renderRapidFireGame();
+        }
+
+        function exitRapidFire() {
+            if (gameState.gameSession.timerInterval) {
+                clearInterval(gameState.gameSession.timerInterval);
+            }
+            exitGame();
+        }
+
+        // Final Challenge Game
+        function renderFinalGame() {
+            const session = gameState.gameSession;
+            
+            if (!session.phase) {
+                session.phase = 0;
+                session.answers = [];
+            }
+            
+            const phases = [
+                { name: 'Empathize', question: 'What is the first step when facing a new design challenge?', answer: 'Understand the user' },
+                { name: 'Define', question: 'How should a good problem statement be framed?', answer: 'Human-centered and specific' },
+                { name: 'Ideate', question: 'What rule should you follow during brainstorming?', answer: 'Defer judgment' },
+                { name: 'Prototype', question: 'Why create low-fidelity prototypes first?', answer: 'Quick iteration and learning' },
+                { name: 'Test', question: 'What should you do with negative feedback?', answer: 'Use it to improve' }
+            ];
+            
+            if (session.phase >= phases.length) {
+                session.score = session.answers.filter(a => a).length * 100;
+                completeGame();
+                return;
+            }
+            
+            const phase = phases[session.phase];
+            
+            let html = `
+                <div class="game-screen">
+                    <div class="game-header">
+                        <h2>🏆 Final Challenge</h2>
+                        <div class="game-meta">
+                            <span>Phase ${session.phase + 1}/5: ${phase.name}</span>
+                            <button class="back-btn" onclick="exitGame()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div class="question-area">
+                        <h3 class="question-text">${phase.question}</h3>
+                    </div>
+                    
+                    <div class="brainstorm-input">
+                        <input type="text" id="finalInput" placeholder="Type your answer...">
+                        <button class="primary-btn" onclick="checkFinalAnswer()">Submit</button>
+                    </div>
+                    
+                    <p style="text-align: center; color: hsl(var(--muted-foreground)); margin-top: 20px;">
+                        Hint: ${phase.answer.split(' ').map(w => w[0] + '_'.repeat(w.length - 1)).join(' ')}
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function checkFinalAnswer() {
+            const phases = [
+                { name: 'Empathize', answer: 'understand the user' },
+                { name: 'Define', answer: 'human-centered' },
+                { name: 'Ideate', answer: 'defer judgment' },
+                { name: 'Prototype', answer: 'quick iteration' },
+                { name: 'Test', answer: 'improve' }
+            ];
+            
+            const input = document.getElementById('finalInput').value.trim().toLowerCase();
+            const phase = phases[gameState.gameSession.phase];
+            
+            const isCorrect = input.includes(phase.answer.toLowerCase()) || 
+                             phase.answer.toLowerCase().includes(input);
+            
+            gameState.gameSession.answers.push(isCorrect);
+            
+            if (isCorrect) {
+                showToast('Correct! Moving to next phase...', 'success');
+            } else {
+                showToast(`The answer was: ${phase.answer}`, 'error');
+            }
+            
+            gameState.gameSession.phase++;
+            renderFinalGame();
+        }
+
+        // ==================== GAME COMPLETION ====================
+        function completeGame() {
+            const session = gameState.gameSession;
+            const game = gameState.currentGame;
+            const world = gameState.currentWorld;
+            
+            // Clear any timers
+            if (session.timerInterval) {
+                clearInterval(session.timerInterval);
+            }
+            
+            const elapsed = Math.round((Date.now() - session.startTime) / 1000);
+            const xpEarned = Math.round(session.score * 0.5);
+            
+            // Save progress
+            gameState.player.gameProgress[game.id] = {
+                completed: true,
+                score: session.score,
+                bestTime: elapsed
+            };
+            
+            addXP(xpEarned);
+            checkAchievements();
+            saveGameState();
+            
+            // Render completion screen
+            let html = `
+                <div class="game-screen">
+                    <div class="game-complete">
+                        <div class="complete-icon">🎉</div>
+                        <h2 class="complete-title">${game.name} Complete!</h2>
+                        
+                        <div class="complete-stats">
+                            <div class="stat-item">
+                                <div class="stat-value score">${session.score}</div>
+                                <div class="stat-label">Score</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value xp">+${xpEarned}</div>
+                                <div class="stat-label">XP Earned</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value time">${elapsed}s</div>
+                                <div class="stat-label">Time</div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-btns">
+                            <button class="secondary-btn" onclick="renderGames()">Back to ${world.name}</button>
+                            <button class="primary-btn" onclick="playNextGame()">Play Next Game</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            showConfetti();
+        }
+
+        function playNextGame() {
+            const world = gameState.currentWorld;
+            const currentIndex = world.games.findIndex(g => g.id === gameState.currentGame.id);
+            const nextGame = world.games[currentIndex + 1];
+            
+            if (nextGame) {
+                startGame(nextGame.id);
+            } else {
+                renderGames();
+            }
+        }
+
+        function exitGame() {
+            if (gameState.gameSession?.timerInterval) {
+                clearInterval(gameState.gameSession.timerInterval);
+            }
+            renderGames();
+        }
+
+        // ==================== HINTS ====================
+        function useHint() {
+            if (gameState.player.hints <= 0) return;
+            
+            gameState.player.hints--;
+            gameState.gameSession.showHint = true;
+            gameState.gameSession.hintsUsed++;
+            
+            saveGameState();
+            updateUI();
+            renderGame();
+        }
+
+        // ==================== ACHIEVEMENTS ====================
+        function checkAchievements() {
+            gameData.achievements.forEach(achievement => {
+                if (gameState.player.achievements.includes(achievement.id)) return;
+                
+                let earned = false;
+                
+                if (achievement.requirement.world) {
+                    const world = gameData.worlds.find(w => w.id === achievement.requirement.world);
+                    const completed = world.games.filter(g => 
+                        gameState.player.gameProgress[g.id]?.completed
+                    ).length;
+                    earned = completed >= achievement.requirement.count;
+                }
+                
+                if (achievement.requirement.type === 'all') {
+                    const totalGames = gameData.worlds.reduce((sum, w) => sum + w.games.length, 0);
+                    const completedGames = Object.values(gameState.player.gameProgress)
+                        .filter(p => p.completed).length;
+                    earned = completedGames >= totalGames;
+                }
+                
+                if (achievement.requirement.type === 'speed') {
+                    const elapsed = (Date.now() - gameState.gameSession.startTime) / 1000;
+                    earned = elapsed <= achievement.requirement.time;
+                }
+                
+                if (achievement.requirement.type === 'perfect') {
+                    const questions = gameData.quizQuestions[gameState.currentGame?.id];
+                    if (questions) {
+                        const maxScore = questions.length * 120;
+                        earned = gameState.gameSession.score >= maxScore;
+                    }
+                }
+                
+                if (earned) {
+                    gameState.player.achievements.push(achievement.id);
+                    showToast(`🏆 Achievement Unlocked: ${achievement.name}!`, 'success');
+                }
+            });
+        }
+
+        function renderAchievements() {
+            let html = '<div class="achievements-section"><div class="achievements-grid">';
+            
+            gameData.achievements.forEach(achievement => {
+                const unlocked = gameState.player.achievements.includes(achievement.id);
+                
+                html += `
+                    <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <h4 class="achievement-name">${achievement.name}</h4>
+                        <p class="achievement-desc">${achievement.description}</p>
+                        ${unlocked ? '<span style="color: hsl(var(--success))">✓ Unlocked</span>' : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ==================== STORY ====================
+        function renderStory() {
+            let html = '<div class="story-section">';
+            
+            gameData.story.forEach((chapter, i) => {
+                const worldProgress = i < 5 ? 
+                    gameData.worlds[i].games.filter(g => 
+                        gameState.player.gameProgress[g.id]?.completed
+                    ).length : 0;
+                const unlocked = i === 0 || i === 1 || worldProgress >= 3 || i <= getUnlockedChapter();
+                
+                html += `
+                    <div class="story-chapter" style="${unlocked ? '' : 'opacity: 0.5;'}">
+                        <p class="chapter-number">Chapter ${chapter.chapter}</p>
+                        <h3 class="chapter-title">${chapter.title}</h3>
+                        <p class="chapter-content">
+                            ${unlocked ? chapter.content : '🔒 Complete more challenges to unlock this chapter...'}
+                        </p>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function getUnlockedChapter() {
+            let unlocked = 1;
+            gameData.worlds.forEach((world, i) => {
+                const completed = world.games.filter(g => 
+                    gameState.player.gameProgress[g.id]?.completed
+                ).length;
+                if (completed >= 3) unlocked = i + 2;
+            });
+            return unlocked;
+        }
+
+        // ==================== UTILITIES ====================
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // ==================== NAVIGATION ====================
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const view = this.dataset.tab;
+                gameState.currentView = view;
+                
+                switch (view) {
+                    case 'worlds': renderWorlds(); break;
+                    case 'story': renderStory(); break;
+                    case 'achievements': renderAchievements(); break;
+                }
+            });
+        });
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadGameState();
+            renderWorlds();
+        });
+    </script>
+</body>
+</html>
